@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  clerkId   String    @unique
+  email     String    @unique
+  createdAt DateTime  @default(now())
+  meetings  Meeting[]
+}
+
+model Meeting {
+  id          String       @id @default(cuid())
+  title       String
+  audioUrl    String?
+  userId      String
+  createdAt   DateTime     @default(now())
+  actionItems ActionItem[]
+  decisions   Decision[]
+  user        User         @relation(fields: [userId], references: [id])
+  summary     Summary?
+  transcript  Transcript?
+}
+
+model Transcript {
+  id        String   @id @default(cuid())
+  content   String
+  meetingId String   @unique
+  createdAt DateTime @default(now())
+  meeting   Meeting  @relation(fields: [meetingId], references: [id])
+}
+
+model Summary {
+  id        String   @id @default(cuid())
+  content   String
+  meetingId String   @unique
+  createdAt DateTime @default(now())
+  meeting   Meeting  @relation(fields: [meetingId], references: [id])
+}
+
+model Decision {
+  id        String   @id @default(cuid())
+  content   String
+  meetingId String
+  createdAt DateTime @default(now())
+  meeting   Meeting  @relation(fields: [meetingId], references: [id])
+}
+
+model ActionItem {
+  id        String   @id @default(cuid())
+  content   String
+  status    String   @default("Pending")
+  meetingId String
+  createdAt DateTime @default(now())
+  meeting   Meeting  @relation(fields: [meetingId], references: [id])
+}
